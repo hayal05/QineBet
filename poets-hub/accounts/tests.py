@@ -21,13 +21,15 @@ class SignUpTests(TestCase):
         data.update(over)
         return self.client.post(reverse('accounts:signup'), data)
 
-    def test_signup_creates_user_logs_in_and_sends_verification(self):
+    def test_signup_creates_user_without_logging_in_and_sends_verification(self):
         response = self.post(username='Ananya_W', email='Ananya@Example.com')
-        self.assertRedirects(response, reverse('core:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'accounts/verification_pending.html')
         user = User.objects.get(username='ananya_w')
         self.assertEqual(user.email, 'ananya@example.com')
         self.assertFalse(user.email_verified)
-        self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
+        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertEqual(self.client.session['pending_verification_user_id'], user.pk)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('/accounts/verify/', mail.outbox[0].body)
 
@@ -60,7 +62,8 @@ class SignUpTests(TestCase):
         with mock.patch('accounts.views.send_mail', side_effect=OSError('smtp down')), \
                 self.assertLogs('accounts.views', level='ERROR'):
             response = self.post()
-        self.assertRedirects(response, reverse('core:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'accounts/verification_pending.html')
         self.assertTrue(User.objects.filter(username='ananya').exists())
 
     def test_signup_page_redirects_when_logged_in(self):
@@ -74,6 +77,7 @@ class LoginLogoutTests(TestCase):
         make_user()
 
     def test_login_with_username_email_and_mixed_case(self):
+        User.objects.filter(pk=self.user.pk).update(email_verified=True)
         for ident in ['ananya', 'ANANYA', 'ananya@example.com', 'Ananya@Example.COM']:
             self.client.logout()
             response = self.client.post(reverse('accounts:login'), {'username': ident, 'password': GOOD})
@@ -109,10 +113,11 @@ class VerifyEmailTests(TestCase):
         data.update(over)
         return signing.dumps(data, salt=VERIFY_SALT)
 
-    def test_valid_link_verifies(self):
-        self.client.get(reverse('accounts:verify', args=[self.token()]))
+    def test_valid_link_verifies_and_redirects_to_login(self):
+        response = self.client.get(reverse('accounts:verify', args=[self.token()]))
         self.user.refresh_from_db()
         self.assertTrue(self.user.email_verified)
+        self.assertRedirects(response, reverse('accounts:login'))
 
     def test_tampered_token_rejected(self):
         self.client.get(reverse('accounts:verify', args=[self.token() + 'x']))
@@ -135,17 +140,22 @@ class VerifyEmailTests(TestCase):
         self.user.refresh_from_db()
         self.assertFalse(self.user.email_verified)
 
-    def test_resend_requires_login_and_post(self):
-        self.assertEqual(self.client.post(reverse('accounts:resend_verification')).status_code, 302)
-        self.assertEqual(len(mail.outbox), 0)
-        self.client.login(username='ananya', password=GOOD)
+    def test_resend_is_available_before_login_and_post_only(self):
+        self.client.session['pending_verification_user_id'] = self.user.pk
         self.assertEqual(self.client.get(reverse('accounts:resend_verification')).status_code, 405)
+        self.assertEqual(self.client.post(reverse('accounts:resend_verification')).status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_resend_has_cooldown(self):
-        self.client.login(username='ananya', password=GOOD)
+        self.client.session['pending_verification_user_id'] = self.user.pk
         self.client.post(reverse('accounts:resend_verification'))
         self.client.post(reverse('accounts:resend_verification'))
         self.assertEqual(len(mail.outbox), 1)
+
+    def test_unverified_user_cannot_log_in(self):
+        response = self.client.post(reverse('accounts:login'), {'username': 'ananya', 'password': GOOD})
+        self.assertContains(response, 'Verify your email address before logging in.')
+        self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_banner_shows_only_for_unverified(self):
         self.client.login(username='ananya', password=GOOD)
