@@ -30,10 +30,10 @@ RESEND_COOLDOWN = 60  # seconds
 def send_verification_email(user, code):
     """Send a short-lived email verification code."""
     body = (
-        f'Welcome to Poets Hub!\\n\\n'
-        f'Your email verification code is: {code}\\n\\n'
-        f'This code expires in 10 minutes. You can request a new code from the verification screen.\\n\\n'
-        f'If you did not create this account, you can ignore this email.\\n'
+        f'Welcome to Poets Hub!\n\n'
+        f'Your email verification code is: {code}\n\n'
+        f'This code expires in 10 minutes. You can request a new code from the verification screen.\n\n'
+        f'If you did not create this account, you can ignore this email.\n'
     )
     try:
         send_mail('Your Poets Hub verification code', body, None, [user.email])
