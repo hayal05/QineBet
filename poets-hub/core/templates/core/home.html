@@ -3,7 +3,6 @@
 {% if not user.is_authenticated %}
 <section class="hero">
   <h1>A home for poems and the people who read them.</h1>
-  <p>Share your work, build an audience, and follow the poets who move you.</p>
   <div class="hero-actions">
     <a class="btn" href="{% url 'accounts:signup' %}">Join Poets Hub</a>
     <a class="btn btn-outline" href="{% url 'accounts:login' %}">Log in</a>
@@ -24,10 +23,8 @@
     <p>Follow poets from their profile and their new poems will show up here.</p>
   {% elif active_tab == 'trending' %}
     <h2>Nothing trending yet</h2>
-    <p>Poems that readers heart this week will show up here.</p>
   {% else %}
     <h2>No poems yet</h2>
-    <p>Poems will appear here once poets start publishing.</p>
   {% endif %}
 </section>
 {% endfor %}

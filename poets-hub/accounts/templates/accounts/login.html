@@ -3,7 +3,6 @@
 {% block content %}
 <section class="auth">
   <h1>Welcome back</h1>
-  <p class="lead">Log in to read, write and follow poets.</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="form-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
