@@ -1,0 +1,15 @@
+{% comment %}Usage: include with poem (title, lines, tag, hearts, comments, when, author). Wired to real poems in Phase 3.{% endcomment %}
+<article class="card">
+  <div class="card-head">
+    {% include "core/components/_avatar.html" with person=poem.author size="avatar-sm" %}
+    <div class="who"><div class="who-name">{{ poem.author.name }}</div><div class="who-handle">@{{ poem.author.username }}</div></div>
+    <span class="meta">{{ poem.when }}</span>
+  </div>
+  <h3 class="card-title"><a href="#">{{ poem.title }}</a></h3>
+  <p class="poem-lines">{% for line in poem.lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+  {% if poem.tag %}{% include "core/components/_chip.html" with label=poem.tag %}{% endif %}
+  <div class="card-foot">
+    <span class="stat"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-heart"/></svg>{{ poem.hearts }}<span class="visually-hidden"> hearts</span></span>
+    <span class="stat"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-comment"/></svg>{{ poem.comments }}<span class="visually-hidden"> comments</span></span>
+  </div>
+</article>

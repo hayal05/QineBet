@@ -1,0 +1,69 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Poets Hub{% endblock %}</title>
+  <meta name="theme-color" content="#F8F7F2">
+  {% block meta %}
+  <meta name="description" content="Read poems, publish your own and follow the poets you love.">
+  <meta property="og:site_name" content="Poets Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Poets Hub">
+  <meta property="og:description" content="Read poems, publish your own and follow the poets you love.">
+  <meta name="twitter:card" content="summary">
+  {% endblock %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% include "core/components/_icons.html" %}
+<div class="app">
+  <header class="topbar">
+    <span></span>
+    <a class="logo" href="{% url 'core:home' %}" aria-label="Poets Hub home">Poets<span>Hub</span></a>
+    <div class="topbar-right">
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkbtn" type="submit">Log out</button></form>
+      {% else %}
+        <a class="linkbtn" href="{% url 'accounts:login' %}">Log in</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if user.is_authenticated and not user.email_verified %}
+  <div class="banner">
+    <span>Please verify your email to publish poems.</span>
+    <form method="post" action="{% url 'accounts:resend_verification' %}">{% csrf_token %}<button class="linkbtn" type="submit">Resend email</button></form>
+  </div>
+  {% endif %}
+
+  {% if messages %}
+  <div class="messages" role="status">
+    {% for message in messages %}<p class="message message-{{ message.level_tag }}">{{ message }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="content">{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><a href="{% url 'core:terms' %}">Terms</a> · <a href="{% url 'core:privacy' %}">Privacy</a></footer>
+</div>
+
+{% block fab %}{% endblock %}
+
+{% with current=request.resolver_match.url_name %}
+<nav class="bottom-nav" aria-label="Main">
+  <a class="nav-item" href="{% url 'core:home' %}" {% if current == 'home' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+  <a class="nav-item" href="{% url 'core:explore' %}" {% if current == 'explore' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Explore</a>
+  <a class="nav-item" href="{% url 'core:publish' %}" {% if current == 'publish' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-feather"/></svg>Publish</a>
+  <a class="nav-item" href="{% url 'core:bookmarks' %}" {% if current == 'bookmarks' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Bookmarks</a>
+  {% if user.is_authenticated %}
+  <a class="nav-item" href="{% url 'core:profile' %}" {% if current == 'profile' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Profile</a>
+  {% else %}
+  <a class="nav-item" href="{% url 'accounts:login' %}"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Profile</a>
+  {% endif %}
+</nav>
+{% endwith %}
+</body>
+</html>

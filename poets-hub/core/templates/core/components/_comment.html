@@ -1,0 +1,27 @@
+{% comment %}Usage: include with comment, poem. Shows one comment, delete button if allowed, and a reply box for top-level comments.{% endcomment %}
+<div class="comment{% if comment.parent_id %} comment-reply{% endif %}" id="comment-{{ comment.pk }}">
+  <div class="comment-head">
+    {% include "core/components/_avatar.html" with person=comment.user size="avatar-sm" %}
+    <a class="who-name" href="{% url 'poet_profile' comment.user.username %}">{{ comment.user.name }}</a>
+    <span class="meta">{{ comment.created_at|date:"j M" }}</span>
+  </div>
+  <p class="comment-text">{{ comment.text|linebreaksbr }}</p>
+  <div class="comment-actions">
+    {% if user.is_authenticated and not comment.parent_id %}
+    <details class="reply-box"><summary>Reply</summary>
+      <form method="post" action="{% url 'core:comment_add' poem.pk %}">{% csrf_token %}
+        <input type="hidden" name="parent" value="{{ comment.pk }}">
+        <textarea name="text" rows="2" maxlength="1000" aria-label="Your reply" required></textarea>
+        <button class="btn btn-outline" type="submit">Reply</button>
+      </form>
+    </details>
+    {% endif %}
+    {% if user.is_authenticated and user.pk != comment.user_id %}<a class="meta" href="{% url 'core:report_comment' comment.pk %}">Report</a>{% endif %}
+    {% if user.is_authenticated and user.pk == comment.user_id or user.pk == poem.author_id %}
+    <form method="post" action="{% url 'core:comment_delete' comment.pk %}">{% csrf_token %}<button class="linkbtn danger-link" type="submit">Delete</button></form>
+    {% endif %}
+  </div>
+  {% for reply in comment.replies.all %}
+    {% include "core/components/_comment.html" with comment=reply %}
+  {% endfor %}
+</div>

@@ -1,0 +1,87 @@
+{% extends "core/base.html" %}
+{% block title %}{{ poem.title }} by @{{ poem.author.username }} · Poets Hub{% endblock %}
+{% block meta %}
+{% if social %}
+  <meta name="description" content="{{ poem.share_description }}">
+  <meta property="og:site_name" content="Poets Hub">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ poem.title }} by {{ poem.author.name }}">
+  <meta property="og:description" content="{{ poem.share_description }}">
+  <meta property="og:url" content="{{ share_url }}">
+  <meta name="twitter:card" content="summary">
+{% else %}
+  <meta name="robots" content="noindex">
+{% endif %}
+{% endblock %}
+{% block content %}
+<article class="poem-page">
+  {% if not poem.is_published %}<p class="message message-info">Draft: only you can see this.</p>{% elif not social %}<p class="message message-warning">This poem is hidden by moderators. Only you and moderators can see it.</p>{% endif %}
+  {% if poem.tag %}{% include "core/components/_chip.html" with label=poem.tag %}{% endif %}
+  <h1 class="poem-title">{{ poem.title }}</h1>
+  <div class="card-head">
+    {% include "core/components/_avatar.html" with person=poem.author size="avatar-sm" %}
+    <div class="who"><div class="who-name"><a href="{% url 'poet_profile' poem.author.username %}">{{ poem.author.name }}</a></div><div class="who-handle">@{{ poem.author.username }}</div></div>
+    <button class="aa-btn" type="button" id="aa-toggle" aria-label="Change text size">Aa</button>
+  </div>
+  <p class="meta">{% if poem.published_at %}{{ poem.published_at|date:"j M Y" }} · {% endif %}{{ poem.read_minutes }} min read</p>
+  <div class="poem-text" id="poem-text">{{ poem.text }}</div>
+  {% if social %}
+  <div class="reactions" id="reactions">
+    {% if user.is_authenticated %}
+      <form method="post" action="{% if hearted %}{% url 'core:unheart' poem.pk %}{% else %}{% url 'core:heart' poem.pk %}{% endif %}">{% csrf_token %}
+        <button class="react-btn{% if hearted %} on{% endif %}" type="submit" aria-pressed="{% if hearted %}true{% else %}false{% endif %}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-heart"/></svg>{{ heart_count }}<span class="visually-hidden"> hearts. {% if hearted %}Remove heart{% else %}Heart this poem{% endif %}</span></button>
+      </form>
+      <form method="post" action="{% if bookmarked %}{% url 'core:unbookmark' poem.pk %}{% else %}{% url 'core:bookmark' poem.pk %}{% endif %}">{% csrf_token %}
+        <button class="react-btn{% if bookmarked %} on{% endif %}" type="submit" aria-pressed="{% if bookmarked %}true{% else %}false{% endif %}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-bookmark"/></svg>{% if bookmarked %}Saved{% else %}Save{% endif %}</button>
+      </form>
+    {% else %}
+      <a class="react-btn" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-heart"/></svg>{{ heart_count }}<span class="visually-hidden"> hearts. Log in to heart</span></a>
+    {% endif %}
+    <a class="react-btn" href="#comments"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-comment"/></svg>{{ comment_count }}<span class="visually-hidden"> comments</span></a>
+    <button class="react-btn" type="button" id="share-poem" data-url="{{ share_url }}" data-title="{{ poem.title }} by {{ poem.author.name }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-share"/></svg>Share</button>
+  </div>
+  <p class="meta" id="share-status" role="status"></p>
+  {% if user.is_authenticated and user != poem.author %}<p class="meta"><a href="{% url 'core:report_poem' poem.pk %}">Report this poem</a></p>{% endif %}
+  <section class="comments" id="comments">
+    <h2 class="list-heading">Comments</h2>
+    {% include "core/components/_comment_form.html" %}
+    {% for comment in top_comments %}{% include "core/components/_comment.html" %}{% empty %}<p class="meta">No comments yet.</p>{% endfor %}
+    {% if more_comments %}<p><a href="{% url 'core:poem_comments' poem.pk %}">View all {{ comment_count }} comments</a></p>{% endif %}
+  </section>
+  {% endif %}
+  {% if user == poem.author %}
+  <p class="owner-actions">
+    <a class="btn btn-outline" href="{% url 'core:poem_edit' poem.pk %}">Edit</a>
+    <a class="danger-link" href="{% url 'core:poem_delete' poem.pk %}">Delete</a>
+  </p>
+  {% endif %}
+</article>
+<script>
+(function () {
+  var el = document.getElementById('poem-text'), btn = document.getElementById('aa-toggle');
+  if (!el || !btn) return;
+  var sizes = ['m', 'l', 'xl'], key = 'poemTextSize', i = 0;
+  try { i = Math.max(0, sizes.indexOf(localStorage.getItem(key))); } catch (e) {}
+  function apply() { el.setAttribute('data-size', sizes[i]); }
+  apply();
+  btn.addEventListener('click', function () {
+    i = (i + 1) % sizes.length; apply();
+    try { localStorage.setItem(key, sizes[i]); } catch (e) {}
+  });
+})();
+</script>
+<script>
+(function () {
+  var btn = document.getElementById('share-poem'), out = document.getElementById('share-status');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var url = btn.getAttribute('data-url');
+    if (navigator.share) { navigator.share({title: btn.getAttribute('data-title'), url: url}).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { out.textContent = 'Link copied.'; },
+                                              function () { out.textContent = url; });
+    } else { out.textContent = url; }
+  });
+})();
+</script>
+{% endblock %}
