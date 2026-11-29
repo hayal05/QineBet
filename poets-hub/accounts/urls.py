@@ -12,7 +12,7 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),  # POST only
     path('verify/resend/', views.resend_verification, name='resend_verification'),
     path('verify/pending/', views.verification_pending, name='verification_pending'),
-    path('verify/<str:token>/', views.verify_email, name='verify'),
+    path('verify/', views.verify_email, name='verify_email'),
     path('password-reset/', auth_views.PasswordResetView.as_view(
         form_class=forms.PoetPasswordResetForm,
         template_name='accounts/password_reset_form.html',
