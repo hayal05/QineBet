@@ -5,7 +5,7 @@ Server-rendered Django app. See `tasks.md` (what to build), `project_status.md` 
 ## Run locally
 ```
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+source venv/bin/activate        # Windows: venv\\Scripts\\activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser   # optional, for /admin/
@@ -20,7 +20,13 @@ python manage.py test
 ```
 
 ## Deploy (Render)
-Build command `./build.sh` | Start command `gunicorn config.wsgi:application` | env vars: see `.env.example`.
+This repository keeps the Django project in `poets-hub/`. Configure the Render service with:
+
+- **Root Directory:** leave blank (repository root)
+- **Build Command:** `./build.sh`
+- **Start Command:** `./start.sh`
+
+The root-level scripts enter `poets-hub/` before running the Django build and Gunicorn. Environment variables: see `poets-hub/.env.example`.
 
 ## Speed and caching (Phase 8)
 - Logged-out visitors get a cached copy of Home and poem pages for `PAGE_CACHE_SECONDS` (default 120; off while `DEBUG=1`). Check it with `curl -sI https://YOURSITE/ | grep -i x-page-cache` (first `MISS`, then `HIT`).
@@ -28,4 +34,4 @@ Build command `./build.sh` | Start command `gunicorn config.wsgi:application` | 
 - HTML is gzip-compressed. `/health` never touches the database (GET and HEAD).
 
 ## Backups
-Daily encrypted database backup via GitHub Actions. Setup and restore steps: `references/backup-and-restore.md`.
+Daily encrypted database backup via GitHub Actions. Setup and restore steps: `poets-hub/references/backup-and-restore.md`.
