@@ -300,7 +300,8 @@ class SignupAndLoginSafetyTests(TestCase):
         self.assertEqual(self.client.post(url, {'username': 'ananya', 'password': GOOD}).status_code, 429)
 
     def test_login_works_normally_before_the_limit(self):
-        make_user('ananya')
+        user = make_user('ananya')
+        User.objects.filter(pk=user.pk).update(email_verified=True)
         url = reverse('accounts:login')
         self.client.post(url, {'username': 'ananya', 'password': 'wrong-password-1'})
         self.assertEqual(self.client.post(url, {'username': 'ananya', 'password': GOOD}).status_code, 302)
