@@ -3,7 +3,6 @@
 {% block content %}
 <section class="auth">
   <h1>{% if poem %}Edit poem{% else %}Write a poem{% endif %}</h1>
-  <p class="lead">Line breaks and spaces are kept exactly as you type them.</p>
   <p><a href="{% url 'core:my_poems' %}">My poems</a></p>
   <form method="post" novalidate>
     {% csrf_token %}
