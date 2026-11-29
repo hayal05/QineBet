@@ -109,7 +109,9 @@ class LoginLogoutTests(TestCase):
 class VerifyEmailTests(TestCase):
     def setUp(self):
         self.user = make_user()
-        self.client.session['pending_verification_user_id'] = self.user.pk
+        session = self.client.session
+        session['pending_verification_user_id'] = self.user.pk
+        session.save()
         self.set_code()
 
     def set_code(self, code='123456', expires_at=None):
