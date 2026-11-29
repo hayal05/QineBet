@@ -57,14 +57,13 @@ def signup(request):
     if request.method == 'POST':
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            if send_verification_email(request, user):
-                messages.success(request, 'Welcome! We emailed you a link to verify your address.')
-            else:
-                messages.warning(
-                    request, 'Welcome! We could not send the verification email. Use the banner to try again.')
+            request.session['pending_verification_user_id'] = user.pk
             request.session['verification_sent_at'] = time.time()
-            return redirect('core:home')
+            email_sent = send_verification_email(request, user)
+            return render(request, 'accounts/verification_pending.html', {
+                'email': user.email,
+                'email_sent': email_sent,
+            })
     return render(request, 'accounts/signup.html', {'form': form})
 
 
@@ -102,26 +101,39 @@ def verify_email(request, token):
     if not user.email_verified:
         user.email_verified = True
         user.save(update_fields=['email_verified'])
-    messages.success(request, 'Email verified. Thank you!')
-    return redirect('core:home')
+    request.session.pop('pending_verification_user_id', None)
+    messages.success(request, 'Email verified. You can now log in.')
+    return redirect('accounts:login')
 
 
-@login_required
 @require_POST
 def resend_verification(request):
-    user = request.user
-    if user.email_verified:
-        return redirect('core:home')
+    user_id = request.session.get('pending_verification_user_id')
+    user = User.objects.filter(pk=user_id, is_active=True).first() if user_id else None
+    if user is None or user.email_verified:
+        messages.error(request, 'Please create an account or request a new verification link.')
+        return redirect('accounts:signup')
     last = request.session.get('verification_sent_at', 0)
     if time.time() - last < RESEND_COOLDOWN:
         messages.info(request, 'Please wait a minute before asking for another email.')
-        return redirect('core:home')
+        return redirect('accounts:verification_pending')
     request.session['verification_sent_at'] = time.time()
     if send_verification_email(request, user):
         messages.success(request, 'Verification email sent.')
     else:
         messages.warning(request, 'We could not send the email. Please try again later.')
-    return redirect('core:home')
+    return redirect('accounts:verification_pending')
+
+
+def verification_pending(request):
+    user_id = request.session.get('pending_verification_user_id')
+    user = User.objects.filter(pk=user_id, is_active=True).first() if user_id else None
+    if user is None or user.email_verified:
+        return redirect('accounts:login')
+    return render(request, 'accounts/verification_pending.html', {
+        'email': user.email,
+        'email_sent': None,
+    })
 
 
 PROFILE_TABS = [('poems', 'Poems')]
