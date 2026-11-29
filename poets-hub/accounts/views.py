@@ -1,11 +1,12 @@
 import logging
+import secrets
 import time
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.core import signing
+from django.contrib.auth.hashers import check_password, make_password
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -20,26 +21,35 @@ from .forms import LoginForm, ProfileForm, SignUpForm
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-VERIFY_SALT = 'poetshub.verify-email'
-VERIFY_MAX_AGE = 60 * 60 * 24 * 3  # 3 days
+OTP_LENGTH = 6
+OTP_MAX_AGE = 10 * 60  # 10 minutes
+OTP_MAX_ATTEMPTS = 5
 RESEND_COOLDOWN = 60  # seconds
 
 
-def send_verification_email(request, user):
-    """Email a signed link. Returns True if the email was handed to the mail server."""
-    token = signing.dumps({'u': user.pk, 'e': user.email}, salt=VERIFY_SALT)
-    link = request.build_absolute_uri(reverse('accounts:verify', args=[token]))
+def send_verification_email(user, code):
+    """Send a short-lived email verification code."""
     body = (
         f'Welcome to Poets Hub!\n\n'
-        f'Confirm your email by opening this link (valid for 3 days):\n{link}\n\n'
-        f'If you did not sign up, you can ignore this email.\n'
+        f'Your email verification code is: {code}\n\n'
+        f'This code expires in 10 minutes. You can request a new code from the verification screen.\n\n'
+        f'If you did not create this account, you can ignore this email.\n'
     )
     try:
-        send_mail('Verify your Poets Hub email', body, None, [user.email])
-    except Exception:  # never let a mail problem break signup
-        logger.exception('Could not send verification email to user %s', user.pk)
+        send_mail('Your Poets Hub verification code', body, None, [user.email])
+    except Exception:
+        logger.exception('Could not send verification code to user %s', user.pk)
         return False
     return True
+
+
+def issue_verification_code(request, user):
+    code = f'{secrets.randbelow(10 ** OTP_LENGTH):0{OTP_LENGTH}d}'
+    request.session['verification_code_hash'] = make_password(code)
+    request.session['verification_code_expires_at'] = time.time() + OTP_MAX_AGE
+    request.session['verification_code_attempts'] = 0
+    request.session['verification_sent_at'] = time.time()
+    return send_verification_email(user, code)
 
 
 SIGNUPS_PER_IP_PER_HOUR = 10
@@ -58,8 +68,7 @@ def signup(request):
         if form.is_valid():
             user = form.save()
             request.session['pending_verification_user_id'] = user.pk
-            request.session['verification_sent_at'] = time.time()
-            email_sent = send_verification_email(request, user)
+            email_sent = issue_verification_code(request, user)
             return render(request, 'accounts/verification_pending.html', {
                 'email': user.email,
                 'email_sent': email_sent,
@@ -88,20 +97,37 @@ class PoetLoginView(LoginView):
         return super().form_invalid(form)
 
 
-def verify_email(request, token):
-    try:
-        data = signing.loads(token, salt=VERIFY_SALT, max_age=VERIFY_MAX_AGE)
-    except signing.BadSignature:
-        messages.error(request, 'That verification link is invalid or has expired.')
-        return redirect('core:home')
-    user = User.objects.filter(pk=data.get('u'), email=data.get('e')).first()
-    if user is None:
-        messages.error(request, 'That verification link is no longer valid.')
-        return redirect('core:home')
-    if not user.email_verified:
-        user.email_verified = True
-        user.save(update_fields=['email_verified'])
-    request.session.pop('pending_verification_user_id', None)
+@require_POST
+def verify_email(request):
+    user_id = request.session.get('pending_verification_user_id')
+    user = User.objects.filter(pk=user_id, is_active=True).first() if user_id else None
+    if user is None or user.email_verified:
+        messages.error(request, 'Your verification session has expired. Please sign up or log in.')
+        return redirect('accounts:signup')
+
+    code = request.POST.get('code', '').strip()
+    code_hash = request.session.get('verification_code_hash')
+    expires_at = request.session.get('verification_code_expires_at', 0)
+    if not code_hash or time.time() > expires_at:
+        messages.error(request, 'Your code has expired. Request a new verification code.')
+        return redirect('accounts:verification_pending')
+    if not (code.isdigit() and len(code) == OTP_LENGTH and check_password(code, code_hash)):
+        attempts = request.session.get('verification_code_attempts', 0) + 1
+        request.session['verification_code_attempts'] = attempts
+        if attempts >= OTP_MAX_ATTEMPTS:
+            request.session.pop('verification_code_hash', None)
+            request.session.pop('verification_code_expires_at', None)
+            messages.error(request, 'Too many incorrect attempts. Request a new verification code.')
+        else:
+            messages.error(request, 'That code is incorrect. Please try again.')
+        return redirect('accounts:verification_pending')
+
+    user.email_verified = True
+    user.save(update_fields=['email_verified'])
+    for key in ('pending_verification_user_id', 'verification_code_hash',
+                'verification_code_expires_at', 'verification_code_attempts',
+                'verification_sent_at'):
+        request.session.pop(key, None)
     messages.success(request, 'Email verified. You can now log in.')
     return redirect('accounts:login')
 
@@ -111,14 +137,13 @@ def resend_verification(request):
     user_id = request.session.get('pending_verification_user_id')
     user = User.objects.filter(pk=user_id, is_active=True).first() if user_id else None
     if user is None or user.email_verified:
-        messages.error(request, 'Please create an account or request a new verification link.')
+        messages.error(request, 'Please create an account or start a new verification session.')
         return redirect('accounts:signup')
     last = request.session.get('verification_sent_at', 0)
     if time.time() - last < RESEND_COOLDOWN:
         messages.info(request, 'Please wait a minute before asking for another email.')
         return redirect('accounts:verification_pending')
-    request.session['verification_sent_at'] = time.time()
-    if send_verification_email(request, user):
+    if issue_verification_code(request, user):
         messages.success(request, 'Verification email sent.')
     else:
         messages.warning(request, 'We could not send the email. Please try again later.')
