@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Verify your email · Poets Hub{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Check your email</h1>
+  <p>We sent a verification link to <strong>{{ email }}</strong>.</p>
+  {% if email_sent is False %}
+    <p class="form-error" role="alert">We couldn't send the email. You can try again below.</p>
+  {% endif %}
+  <form method="post" action="{% url 'accounts:resend_verification' %}">
+    {% csrf_token %}
+    <button class="btn btn-block" type="submit">Resend verification email</button>
+  </form>
+  <p class="form-alt"><a href="{% url 'accounts:login' %}">Back to log in</a></p>
+</section>
+{% endblock %}

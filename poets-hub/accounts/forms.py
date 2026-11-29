@@ -2,6 +2,7 @@ import logging
 
 from django import forms
 from django.contrib.auth import get_user_model, password_validation
+from django.core.exceptions import ValidationError
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 
 from .models import username_validator
@@ -83,6 +84,15 @@ class LoginForm(AuthenticationForm):
             match = User.objects.filter(email=raw).values_list('username', flat=True).first()
             return match or raw
         return raw
+
+    def clean(self):
+        cleaned = super().clean()
+        user = getattr(self, 'user_cache', None)
+        if user is not None and not user.email_verified:
+            raise ValidationError(
+                'Verify your email address before logging in. Check your inbox for the verification link.'
+            )
+        return cleaned
 
 
 class ProfileForm(forms.ModelForm):
