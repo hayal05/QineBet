@@ -1,11 +1,12 @@
 import re
+import time
 
 from django.contrib.auth import get_user_model
-from django.core import mail, signing
+from django.core import mail
+from django.contrib.auth.hashers import check_password, make_password
 from core.testing import TestCase
 from django.urls import reverse
 
-from .views import VERIFY_SALT
 
 User = get_user_model()
 GOOD = 'Sunrise-Poem-2026!'
@@ -31,7 +32,7 @@ class SignUpTests(TestCase):
         self.assertNotIn('_auth_user_id', self.client.session)
         self.assertEqual(self.client.session['pending_verification_user_id'], user.pk)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn('/accounts/verify/', mail.outbox[0].body)
+        self.assertRegex(mail.outbox[0].body, r'(?<!\d)\d{6}(?!\d)')
 
     def test_username_taken_is_case_insensitive(self):
         make_user(username='ananya', email='a@example.com')
@@ -108,52 +109,79 @@ class LoginLogoutTests(TestCase):
 class VerifyEmailTests(TestCase):
     def setUp(self):
         self.user = make_user()
+        self.client.session['pending_verification_user_id'] = self.user.pk
+        self.set_code()
 
-    def token(self, **over):
-        data = {'u': self.user.pk, 'e': self.user.email}
-        data.update(over)
-        return signing.dumps(data, salt=VERIFY_SALT)
+    def set_code(self, code='123456', expires_at=None):
+        session = self.client.session
+        session['verification_code_hash'] = make_password(code)
+        session['verification_code_expires_at'] = expires_at or time.time() + 600
+        session['verification_code_attempts'] = 0
+        session['verification_sent_at'] = time.time()
+        session.save()
 
-    def test_valid_link_verifies_and_redirects_to_login(self):
-        response = self.client.get(reverse('accounts:verify', args=[self.token()]))
+    def verify(self, code):
+        return self.client.post(reverse('accounts:verify_email'), {'code': code})
+
+    def test_valid_otp_verifies_and_redirects_to_login(self):
+        response = self.verify('123456')
         self.user.refresh_from_db()
         self.assertTrue(self.user.email_verified)
         self.assertRedirects(response, reverse('accounts:login'))
+        self.assertNotIn('pending_verification_user_id', self.client.session)
 
-    def test_tampered_token_rejected(self):
-        self.client.get(reverse('accounts:verify', args=[self.token() + 'x']))
+    def test_incorrect_otp_does_not_verify(self):
+        response = self.verify('654321')
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.email_verified)
+        self.assertRedirects(response, reverse('accounts:verification_pending'))
+        self.assertEqual(self.client.session['verification_code_attempts'], 1)
+
+    def test_otp_must_be_six_digits(self):
+        self.verify('12345')
+        self.assertEqual(self.client.session['verification_code_attempts'], 1)
+        self.verify('abcdef')
+        self.assertEqual(self.client.session['verification_code_attempts'], 2)
+
+    def test_expired_otp_is_rejected(self):
+        self.set_code(expires_at=time.time() - 1)
+        self.verify('123456')
         self.user.refresh_from_db()
         self.assertFalse(self.user.email_verified)
 
-    def test_token_for_changed_email_rejected(self):
-        token = self.token()
-        self.user.email = 'new@example.com'
-        self.user.save()
-        self.client.get(reverse('accounts:verify', args=[token]))
-        self.user.refresh_from_db()
-        self.assertFalse(self.user.email_verified)
-
-    def test_expired_token_rejected(self):
-        from unittest import mock
-        token = self.token()
-        with mock.patch('django.core.signing.time.time', return_value=10 ** 11):
-            self.client.get(reverse('accounts:verify', args=[token]))
+    def test_five_incorrect_attempts_require_a_new_code(self):
+        for _ in range(5):
+            self.verify('000000')
+        self.assertNotIn('verification_code_hash', self.client.session)
         self.user.refresh_from_db()
         self.assertFalse(self.user.email_verified)
 
     def test_resend_is_available_before_login_and_post_only(self):
-        self.client.session['pending_verification_user_id'] = self.user.pk
+        self.client.session['verification_sent_at'] = 0
+        self.client.session.save()
         self.assertEqual(self.client.get(reverse('accounts:resend_verification')).status_code, 405)
         self.assertEqual(self.client.post(reverse('accounts:resend_verification')).status_code, 302)
         self.assertEqual(len(mail.outbox), 1)
+        self.assertRegex(mail.outbox[0].body, r'(?<!\d)\d{6}(?!\d)')
 
     def test_resend_has_cooldown(self):
-        self.client.session['pending_verification_user_id'] = self.user.pk
+        self.client.session['verification_sent_at'] = 0
+        self.client.session.save()
         self.client.post(reverse('accounts:resend_verification'))
         self.client.post(reverse('accounts:resend_verification'))
         self.assertEqual(len(mail.outbox), 1)
 
+    def test_resend_replaces_the_previous_code(self):
+        self.client.session['verification_sent_at'] = 0
+        self.client.session.save()
+        self.client.post(reverse('accounts:resend_verification'))
+        code = re.search(r'(?<!\d)(\d{6})(?!\d)', mail.outbox[0].body).group(1)
+        active_hash = self.client.session['verification_code_hash']
+        self.assertTrue(check_password(code, active_hash))
+        self.assertFalse(check_password('123456', active_hash))
+
     def test_unverified_user_cannot_log_in(self):
+        self.client.session.flush()
         response = self.client.post(reverse('accounts:login'), {'username': 'ananya', 'password': GOOD})
         self.assertContains(response, 'Verify your email address before logging in.')
         self.assertNotIn('_auth_user_id', self.client.session)
