@@ -84,6 +84,15 @@ class LoginForm(AuthenticationForm):
             return match or raw
         return raw
 
+    def clean(self):
+        cleaned = super().clean()
+        user = getattr(self, 'user_cache', None)
+        if user is not None and not user.email_verified:
+            raise forms.ValidationError(
+                'Verify your email address before logging in. Check your inbox for the verification link.'
+            )
+        return cleaned
+
 
 class ProfileForm(forms.ModelForm):
     class Meta:
