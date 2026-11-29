@@ -20,13 +20,15 @@ python manage.py test
 ```
 
 ## Deploy (Render)
-This repository keeps the Django project in `poets-hub/`. Configure the Render service with:
+The Django project lives in `poets-hub/`, while Render runs commands from the repository root. Configure the Render service:
 
-- **Root Directory:** leave blank (repository root)
+- **Root Directory:** leave blank
 - **Build Command:** `./build.sh`
 - **Start Command:** `./start.sh`
 
-The root-level scripts enter `poets-hub/` before running the Django build and Gunicorn. Environment variables: see `poets-hub/.env.example`.
+The root-level start script resolves the absolute project path, adds it to `PYTHONPATH`, changes into it, and starts Gunicorn with an explicit `--chdir`. The root `Procfile` also points to this script for platforms that use Procfile detection. If Render has an old custom Start Command saved, replace it with `./start.sh`; a Procfile does not override an explicitly configured command.
+
+Environment variables: see `poets-hub/.env.example`.
 
 ## Speed and caching (Phase 8)
 - Logged-out visitors get a cached copy of Home and poem pages for `PAGE_CACHE_SECONDS` (default 120; off while `DEBUG=1`). Check it with `curl -sI https://YOURSITE/ | grep -i x-page-cache` (first `MISS`, then `HIT`).
