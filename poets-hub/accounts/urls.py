@@ -11,6 +11,7 @@ urlpatterns = [
     path('login/', views.PoetLoginView.as_view(), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),  # POST only
     path('verify/resend/', views.resend_verification, name='resend_verification'),
+    path('verify/pending/', views.verification_pending, name='verification_pending'),
     path('verify/<str:token>/', views.verify_email, name='verify'),
     path('password-reset/', auth_views.PasswordResetView.as_view(
         form_class=forms.PoetPasswordResetForm,
