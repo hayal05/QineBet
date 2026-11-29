@@ -1,4 +1,0 @@
-{% comment %}Usage: include with tabs (list of (key, label)) and active_tab. Links use ?tab=key{% endcomment %}
-<nav class="tabs" aria-label="Feed">
-  {% for key, label in tabs %}<a class="tab" href="?tab={{ key }}" {% if key == active_tab %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-</nav>
