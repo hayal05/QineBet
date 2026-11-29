@@ -74,7 +74,8 @@ class SignUpTests(TestCase):
 
 class LoginLogoutTests(TestCase):
     def setUp(self):
-        make_user()
+        self.user = make_user()
+        User.objects.filter(pk=self.user.pk).update(email_verified=True)
 
     def test_login_with_username_email_and_mixed_case(self):
         User.objects.filter(pk=self.user.pk).update(email_verified=True)
@@ -158,7 +159,7 @@ class VerifyEmailTests(TestCase):
         self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_banner_shows_only_for_unverified(self):
-        self.client.login(username='ananya', password=GOOD)
+        self.client.force_login(self.user)
         self.assertContains(self.client.get(reverse('core:home')), 'Please verify your email')
         User.objects.filter(pk=self.user.pk).update(email_verified=True)
         self.assertNotContains(self.client.get(reverse('core:home')), 'Please verify your email')
