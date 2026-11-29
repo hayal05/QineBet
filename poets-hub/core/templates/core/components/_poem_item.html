@@ -1,0 +1,9 @@
+{% comment %}Usage: include with poem (a real published Poem). Public list item: title, short preview, tag, read time.{% endcomment %}
+<article class="card">
+  <h3 class="card-title"><a href="{{ poem.get_absolute_url }}">{{ poem.title }}</a></h3>
+  <p class="poem-preview">{{ poem.text|truncatechars:140 }}</p>
+  {% if poem.tag %}{% include "core/components/_chip.html" with label=poem.tag %}{% endif %}
+  <div class="card-foot">
+    <span class="meta">{{ poem.published_at|date:"j M Y" }} · {{ poem.read_minutes }} min read</span>
+  </div>
+</article>

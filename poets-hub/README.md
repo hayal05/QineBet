@@ -23,7 +23,7 @@ python manage.py test
 Build command `./build.sh` | Start command `gunicorn config.wsgi:application` | env vars: see `.env.example`.
 
 ## Speed and caching (Phase 8)
-- Logged-out visitors get a cached copy of Home and poem pages (default 120 seconds, off while `DEBUG=1`).
+- Logged-out visitors get a cached copy of Home and poem pages for `PAGE_CACHE_SECONDS` (default 120; off while `DEBUG=1`). Check it with `curl -sI https://YOURSITE/ | grep -i x-page-cache` (first `MISS`, then `HIT`).
 - Logged-in visitors never see cached pages. Editing/deleting poems, comments, moderation and profile changes clear the cache at once.
 - HTML is gzip-compressed. `/health` never touches the database (GET and HEAD).
 

@@ -1,0 +1,9 @@
+{% comment %}Usage: include with poem (a real Poem). Compact row for the author's own list.{% endcomment %}
+<article class="card poem-row">
+  <h3 class="card-title"><a href="{{ poem.get_absolute_url }}">{{ poem.title }}</a></h3>
+  <div class="card-foot">
+    <span class="meta">{{ poem.read_minutes }} min read{% if poem.is_hidden %} · Hidden by moderators{% endif %}</span>
+    <a href="{% url 'core:poem_edit' poem.pk %}">Edit</a>
+    <a class="danger-link" href="{% url 'core:poem_delete' poem.pk %}">Delete</a>
+  </div>
+</article>

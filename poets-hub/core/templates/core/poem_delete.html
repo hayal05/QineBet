@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Delete poem · Poets Hub{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Delete this poem?</h1>
+  <p class="lead">“{{ poem.title }}” will be removed for good. This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button class="btn btn-block btn-danger" type="submit">Yes, delete</button>
+      <a class="btn btn-outline btn-block" href="{% url 'core:poem_edit' poem.pk %}">Keep it</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

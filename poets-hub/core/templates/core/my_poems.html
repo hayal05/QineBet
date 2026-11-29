@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}My poems · Poets Hub{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>My poems</h1>
+  <p><a class="btn" href="{% url 'core:publish' %}">Write a poem</a></p>
+</section>
+<h2 class="list-heading">Drafts</h2>
+{% for poem in drafts %}
+  {% include "core/components/_poem_row.html" %}
+{% empty %}<p class="meta list-empty">No drafts.</p>{% endfor %}
+<h2 class="list-heading">Published</h2>
+{% for poem in published %}
+  {% include "core/components/_poem_row.html" %}
+{% empty %}<p class="meta list-empty">Nothing published yet.</p>{% endfor %}
+{% endblock %}

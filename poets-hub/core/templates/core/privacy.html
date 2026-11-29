@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block title %}Privacy · Poets Hub{% endblock %}
+{% block content %}
+{# DRAFT: plain-language starting point, not legal advice. Keep in sync with what the site really does. #}
+<article class="legal">
+  <h1>Privacy note</h1>
+  <p class="meta">Last updated: 29 November 2026</p>
+
+  <h2>What we store</h2>
+  <p>Your email address, username, a hashed password (we cannot read it), the profile details you choose to add (display name, bio, location), and the poems, comments, hearts, bookmarks and follows you make. Poems you publish, and your profile details, are public. Your email address is never shown to other people.</p>
+
+  <h2>Cookies and your browser</h2>
+  <p>We use cookies only to keep you logged in and to protect forms from forgery. The text-size choice on a poem page is saved in your browser only and is never sent to us. We do not use advertising or analytics trackers, and we do not count page views per person.</p>
+
+  <h2>Other companies involved</h2>
+  <p>The site runs on Render and stores its data with Neon. Verification and password emails are sent through an email provider. Page fonts are loaded from Google Fonts, which means your browser contacts Google when a page loads. When the sign-up check is switched on, it is provided by Cloudflare Turnstile. Image uploads are not available yet; this note will be updated before they are.</p>
+
+  <h2>Reports and moderation</h2>
+  <p>If you report a poem or comment, we keep your report so a moderator can review it. The person you reported is not told who you are.</p>
+
+  <h2>Your choices</h2>
+  <p>You can edit your profile and delete your poems and comments yourself. To see, correct or delete your data, or to close your account, write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% block content %}
+{% if not user.is_authenticated %}
+<section class="hero">
+  <h1>A home for poems and the people who read them.</h1>
+  <p>Share your work, build an audience, and follow the poets who move you.</p>
+  <div class="hero-actions">
+    <a class="btn" href="{% url 'accounts:signup' %}">Join Poets Hub</a>
+    <a class="btn btn-outline" href="{% url 'accounts:login' %}">Log in</a>
+  </div>
+</section>
+{% endif %}
+{% if featured %}{% include "core/components/_poem_feed_item.html" with poem=featured featured_card=True %}{% endif %}
+{% include "core/components/_tabs.html" %}
+{% for poem in page %}
+  {% include "core/components/_poem_feed_item.html" %}
+{% empty %}
+<section class="empty">
+  {% if active_tab == 'following' and not user.is_authenticated %}
+    <h2>Log in to see who you follow</h2>
+    <p><a href="{% url 'accounts:login' %}?next=/%3Ftab=following">Log in</a> to see poems from the poets you follow.</p>
+  {% elif active_tab == 'following' %}
+    <h2>Nothing here yet</h2>
+    <p>Follow poets from their profile and their new poems will show up here.</p>
+  {% elif active_tab == 'trending' %}
+    <h2>Nothing trending yet</h2>
+    <p>Poems that readers heart this week will show up here.</p>
+  {% else %}
+    <h2>No poems yet</h2>
+    <p>Poems will appear here once poets start publishing.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="Pages">
+  {% if page.has_previous %}<a class="btn btn-outline" href="?tab={{ active_tab }}&page={{ page.previous_page_number }}">Newer</a>{% else %}<span></span>{% endif %}
+  {% if page.has_next %}<a class="btn btn-outline" href="?tab={{ active_tab }}&page={{ page.next_page_number }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
+{% block fab %}
+<a class="fab" href="{% url 'core:publish' %}" aria-label="Write a poem"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></a>
+{% endblock %}

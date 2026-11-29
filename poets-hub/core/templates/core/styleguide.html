@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Styleguide · Poets Hub{% endblock %}
+{% block content %}
+<h1 style="margin:8px 0 16px">Styleguide</h1>
+<p class="meta" style="margin-bottom:16px">Development only. Shows the shared components.</p>
+{% include "core/components/_tabs.html" %}
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px">
+  <a class="btn" href="#">Primary</a><a class="btn btn-outline" href="#">Outline</a>
+  {% include "core/components/_chip.html" with label="love" %}
+  {% include "core/components/_avatar.html" with person=poem.author %}
+  {% include "core/components/_avatar.html" with person=poem.author size="avatar-sm" %}
+</div>
+<article class="card card-featured"><h3 class="card-title">Featured card</h3><p class="poem-lines">The sun forgets to set today,<br>It lingers, blushing in the sky.</p></article>
+{% include "core/components/_poem_card.html" %}
+<div class="field"><label for="demo">Text field</label><input id="demo" type="text" placeholder="Share your thoughts…"><p class="help">Help text looks like this.</p><p class="error">Error text looks like this.</p></div>
+<p class="message">Success message</p><p class="message message-warning">Warning message</p>
+{% endblock %}
