@@ -2,6 +2,7 @@ import logging
 
 from django import forms
 from django.contrib.auth import get_user_model, password_validation
+from django.core.exceptions import ValidationError
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 
 from .models import username_validator
@@ -88,7 +89,7 @@ class LoginForm(AuthenticationForm):
         cleaned = super().clean()
         user = getattr(self, 'user_cache', None)
         if user is not None and not user.email_verified:
-            raise forms.ValidationError(
+            raise ValidationError(
                 'Verify your email address before logging in. Check your inbox for the verification link.'
             )
         return cleaned
