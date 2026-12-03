@@ -34,26 +34,31 @@ function authRouter(pool, { mailer, appUrl, secure = false } = {}) {
 
   router.get('/register', (req, res) => registerPage(res, 200));
 
+  const safeReturnTo = (value) => value === '/write' ? '/write' : '/';
   const loginPage = (res, status, values = {}, error = null) =>
     res.status(status).render('pages/login', { title: t('auth.loginTitle'), limits, values, error });
 
-  router.get('/login', (req, res) => (req.user ? res.redirect(303, '/') : loginPage(res, 200)));
+  router.get('/login', (req, res) => {
+    const returnTo = safeReturnTo(req.query.returnTo);
+    return req.user ? res.redirect(303, returnTo) : loginPage(res, 200, { returnTo });
+  });
 
   // Unverified people can sign in too (they need to reach "resend"). Every
-  // failure shows the same message. There is no "next" address to return to,
-  // so nobody can be sent to another site after signing in.
+  // failure shows the same message. Only the fixed local /write destination is
+  // accepted, preventing an open redirect.
   router.post('/login', async (req, res) => {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const email = (typeof body.email === 'string' ? body.email : '').trim().toLowerCase();
     const password = typeof body.password === 'string' ? body.password : '';
 
     const userId = email.length >= 3 && email.length <= MAX_EMAIL ? await checkLogin(pool, email, password) : null;
-    if (userId === null) return loginPage(res, 401, { email }, 'form.errorLogin');
+    const returnTo = safeReturnTo(body.returnTo);
+    if (userId === null) return loginPage(res, 401, { email, returnTo }, 'form.errorLogin');
 
     // A fresh session for every login; one already on this browser is ended.
     if (req.sessionToken) await destroySession(pool, req.sessionToken);
     setSessionCookie(res, await createSession(pool, userId), secure);
-    return res.redirect(303, '/');
+    return res.redirect(303, returnTo);
   });
 
   const forgotPage = (res, status, values = {}, error = null) =>
