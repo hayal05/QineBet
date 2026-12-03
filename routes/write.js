@@ -81,7 +81,16 @@ function writeRouter(pool, { cloudinary, writeLimit = 120 } = {}) {
     });
   };
 
-  router.get('/write', requireVerified, (req, res) => writePage(res, 200, { type: 'story', language: 'en' }));
+  // Preserve the requested destination when a visitor taps Write while signed out.
+  // The login route accepts only the fixed local destination /write (no open redirect).
+  router.get('/write', (req, res) => {
+    if (!req.user) return res.redirect(303, '/login?returnTo=%2Fwrite');
+    if (!req.user.email_verified_at) {
+      res.set('Cache-Control', 'no-store');
+      return res.status(403).render('pages/verify-required', { title: t('error.verifyRequiredTitle'), noindex: true });
+    }
+    return writePage(res, 200, { type: 'story', language: 'en' });
+  });
 
   // The author is always req.user: no user id, status or date is read from the request.
   // The new post is always a draft (publishing is T5.6).

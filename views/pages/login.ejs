@@ -4,6 +4,7 @@
   <h1 id="login-h"><%= t('auth.loginTitle') %></h1>
   <form class="form" action="/login" method="post">
     <%- include('../partials/csrf') %>
+    <% if (v.returnTo === '/write') { %><input type="hidden" name="returnTo" value="/write"><% } %>
     <label class="field">
       <span><%= t('form.email') %></span>
       <input type="email" name="email" autocomplete="email" required maxlength="<%= limits.email %>" value="<%= v.email || '' %>"<%- locals.error ? ' aria-invalid="true" aria-describedby="login-err"' : '' %>>
