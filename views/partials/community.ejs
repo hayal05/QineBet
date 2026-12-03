@@ -1,0 +1,57 @@
+<section class="community" aria-labelledby="comments-title">
+  <div id="reactions" class="reaction-row">
+    <% if (community.verified) { %>
+    <form method="post" action="/posts/<%= post.id %>/react">
+      <%- include('csrf') %>
+      <button class="react-btn" type="submit" aria-pressed="<%= community.stats.reacted ? 'true' : 'false' %>">
+        <svg aria-hidden="true"><use href="#i-heart"/></svg>
+        <span><%= community.stats.reacted ? t('community.liked') : t('community.like') %></span>
+        <span class="react-count"><%= community.stats.reactions %></span>
+      </button>
+    </form>
+    <% } else { %>
+    <span class="react-btn react-static"><svg aria-hidden="true"><use href="#i-heart"/></svg><span><%= t('community.likes') %></span> <span class="react-count"><%= community.stats.reactions %></span></span>
+    <% } %>
+    <a class="react-btn react-static" href="#comments"><svg aria-hidden="true"><use href="#i-comment"/></svg><span><%= t('community.comments') %></span> <span class="react-count"><%= community.stats.comments %></span></a>
+    <span class="react-btn react-static"><svg aria-hidden="true"><use href="#i-eye"/></svg><span><%= t('community.views') %></span> <span class="react-count"><%= community.stats.views %></span></span>
+  </div>
+
+  <h2 id="comments" class="comments-title"><span id="comments-title"><%= t('community.comments') %> (<%= community.stats.comments %>)</span></h2>
+
+  <% if (community.comments.length === 0) { %><p class="muted"><%= t('community.none') %></p><% } %>
+  <ol class="comment-list">
+    <% community.comments.forEach((c) => { %>
+    <li class="comment" id="comment-<%= c.id %>">
+      <p class="comment-meta"><a href="/users/<%= c.user_id %>"><%= c.author_name %></a> <time datetime="<%= c.created_at.toISOString() %>"><%= formatDay(c.created_at) %></time></p>
+      <p class="comment-body"><%= c.body %></p>
+      <% if (community.viewerId === String(c.user_id) || community.canModerate) { %>
+      <form method="post" action="/comments/<%= c.id %>/delete">
+        <%- include('csrf') %>
+        <button class="link-btn" type="submit"><%= t('community.delete') %><span class="visually-hidden"> <%= t('community.deleteHint') %></span></button>
+      </form>
+      <% } %>
+    </li>
+    <% }) %>
+  </ol>
+
+  <% if (community.prevUrl || community.nextUrl) { %>
+  <nav class="pager" aria-label="<%= t('community.comments') %>">
+    <% if (community.prevUrl) { %><a class="btn btn-quiet" href="<%= community.prevUrl %>"><%= t('community.older') %></a><% } %>
+    <% if (community.nextUrl) { %><a class="btn btn-quiet" href="<%= community.nextUrl %>"><%= t('community.newer') %></a><% } %>
+  </nav>
+  <% } %>
+
+  <% if (community.verified) { %>
+  <form id="comment-form" class="comment-form" method="post" action="/posts/<%= post.id %>/comments">
+    <%- include('csrf') %>
+    <label for="comment-body"><%= t('community.write') %></label>
+    <% if (community.error) { %><p class="comment-error" role="alert"><%= t(community.error === 'long' ? 'community.errorLong' : 'community.errorEmpty') %></p><% } %>
+    <textarea id="comment-body" name="body" rows="4" maxlength="2000" required></textarea>
+    <button class="btn btn-primary" type="submit"><%= t('community.post') %></button>
+  </form>
+  <% } else if (locals.user) { %>
+  <p class="muted"><a href="/account"><%= t('community.confirmFirst') %></a></p>
+  <% } else { %>
+  <p class="muted"><a href="/login"><%= t('community.signIn') %></a></p>
+  <% } %>
+</section>

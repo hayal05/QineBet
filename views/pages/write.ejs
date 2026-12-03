@@ -1,0 +1,55 @@
+<%- include('../partials/head') %>
+<% const v = locals.values || {}; const e = locals.errors || {}; %>
+<section class="panel panel-wide" aria-labelledby="write-h">
+  <h1 id="write-h"><%= heading %></h1>
+  <p class="muted"><%= intro %></p>
+  <form class="form" action="<%= action %>" method="post"<%- coverEnabled ? ' enctype="multipart/form-data"' : '' %>>
+    <%- include('../partials/csrf') %>
+    <label class="field">
+      <span><%= t('form.postTitle') %></span>
+      <input type="text" name="title" required maxlength="<%= limits.title %>" value="<%= v.title || '' %>"<%- e.title ? ' aria-invalid="true" aria-describedby="title-err"' : '' %>>
+      <% if (e.title) { %><small class="error" id="title-err" role="alert"><%= t(e.title) %></small><% } %>
+    </label>
+    <label class="field">
+      <span><%= t('form.postType') %></span>
+      <select name="type" required<%- e.type ? ' aria-invalid="true" aria-describedby="type-err"' : '' %>>
+        <% types.forEach((type) => { %><option value="<%= type %>"<%= v.type === type ? ' selected' : '' %>><%= t('post.type.' + type) %></option><% }) %>
+      </select>
+      <% if (e.type) { %><small class="error" id="type-err" role="alert"><%= t(e.type) %></small><% } %>
+    </label>
+    <label class="field">
+      <span><%= t('form.postLanguage') %></span>
+      <select name="language" required aria-describedby="lang-hint<%= e.language ? ' lang-err' : '' %>"<%- e.language ? ' aria-invalid="true"' : '' %>>
+        <% languages.forEach((lang) => { %><option value="<%= lang %>"<%= v.language === lang ? ' selected' : '' %>><%= t('filter.' + lang) %></option><% }) %>
+      </select>
+      <small id="lang-hint"><%= t('form.hintPostLanguage') %></small>
+      <% if (e.language) { %><small class="error" id="lang-err" role="alert"><%= t(e.language) %></small><% } %>
+    </label>
+    <label class="field">
+      <span><%= t('form.postCategory') %></span>
+      <select name="category_id" required<%- e.category_id ? ' aria-invalid="true" aria-describedby="cat-err"' : '' %>>
+        <% categories.forEach((c) => { %><option value="<%= c.id %>"<%= String(v.category_id) === String(c.id) ? ' selected' : '' %>><%= c.name_en %></option><% }) %>
+      </select>
+      <% if (e.category_id) { %><small class="error" id="cat-err" role="alert"><%= t(e.category_id) %></small><% } %>
+    </label>
+    <label class="field">
+      <span><%= t('form.postBody') %></span>
+      <textarea class="body-input" name="body" maxlength="<%= limits.body %>" aria-describedby="body-hint<%= e.body ? ' body-err' : '' %>"<%- e.body ? ' aria-invalid="true"' : '' %>><%= v.body || '' %></textarea>
+      <small id="body-hint"><%= t('form.hintBody') %></small>
+      <% if (e.body) { %><small class="error" id="body-err" role="alert"><%= t(e.body) %></small><% } %>
+    </label>
+    <% if (coverEnabled) { %>
+    <%# The file field must stay last in the form: the upload parser reads fields in order (see lib/upload.js). %>
+    <label class="field">
+      <span><%= t('form.postCover') %></span>
+      <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" aria-describedby="cover-hint<%= e.cover ? ' cover-err' : '' %>"<%- e.cover ? ' aria-invalid="true"' : '' %>>
+      <small id="cover-hint"><%= t(isEdit ? 'form.hintCoverEdit' : 'form.hintCover') %></small>
+      <% if (e.cover) { %><small class="error" id="cover-err" role="alert"><%= t(e.cover) %></small><% } %>
+    </label>
+    <% } %>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit"><%= submitLabel %></button>
+    </div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

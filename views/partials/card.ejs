@@ -1,0 +1,10 @@
+<%# A published post from the list queries: { id, type, title, language, author_id, author_name, category_id, category_name_en, category_name_am, published_at, cover_url } %>
+<article class="card">
+  <div class="card-thumb" aria-hidden="true"><%- include('cover', { url: post.cover_url, sizes: '96px', eager: false }) %></div>
+  <div class="card-body">
+    <p class="card-type"><%= t('post.type.' + post.type) %> &middot; <a href="/categories/<%= post.category_id %>" lang="<%= post.language %>"><%= post.language === 'am' ? post.category_name_am : post.category_name_en %></a></p>
+    <h3 class="card-title" lang="<%= post.language %>"><a href="/posts/<%= post.id %>"><%= post.title %></a></h3>
+    <p class="card-meta"><%= t('post.by') %> <a href="/users/<%= post.author_id %>"><%= post.author_name %></a> &middot; <time datetime="<%= post.published_at.toISOString() %>"><%= formatDay(post.published_at) %></time></p>
+  </div>
+  <svg class="card-go" aria-hidden="true"><use href="#i-chevron"/></svg>
+</article>

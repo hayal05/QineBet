@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<section class="panel" aria-labelledby="profile-h">
+  <div class="identity">
+    <%- include('../partials/avatar', { name: profile.display_name, size: 'lg' }) %>
+    <h1 id="profile-h"><%= profile.display_name %></h1>
+  </div>
+  <p class="muted"><%= t('profile.memberSince') %> <%= memberSince %></p>
+  <% if (profile.bio) { %>
+    <p class="bio"><%= profile.bio %></p>
+  <% } else { %>
+    <p class="muted"><%= t(isOwn ? 'profile.noBioOwn' : 'profile.noBio') %></p>
+  <% } %>
+  <% if (isOwn) { %>
+    <p class="mt"><% if (canEdit) { %><a href="/account/edit"><%= t('account.editProfile') %></a> &middot; <% } %><a href="/account"><%= t('profile.toAccount') %></a></p>
+  <% } %>
+</section>
+
+<section class="works" aria-labelledby="works-h">
+  <h2 id="works-h"><%= t('author.works') %></h2>
+  <% if (posts.length === 0) { %>
+    <p class="muted"><%= t(isOwn ? 'author.emptyOwn' : 'author.empty') %></p>
+  <% } else { %>
+    <div class="card-list">
+      <% posts.forEach((post) => { %><%- include('../partials/card', { post }) %><% }) %>
+    </div>
+  <% } %>
+  <%- include('../partials/pager', { prevUrl, nextUrl, page }) %>
+</section>
+<%- include('../partials/foot') %>

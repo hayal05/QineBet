@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+<h1 class="visually-hidden"><%= t('home.title') %></h1>
+
+<div class="pills" role="group" aria-label="<%= t('filter.label') %>">
+  <% filters.forEach((f) => { %>
+    <a class="pill" href="<%= f.href %>"<% if (f.lang) { %> lang="<%= f.lang %>"<% } %><%- f.current ? ' aria-current="true"' : '' %>><%= t(f.key) %></a>
+  <% }) %>
+</div>
+
+<% if (posts.length === 0) { %>
+  <section class="panel">
+    <p><%= t(lang ? 'home.emptyLang' : 'home.empty') %></p>
+  </section>
+<% } else { %>
+  <div class="card-list">
+    <% posts.forEach((post) => { %><%- include('../partials/card', { post }) %><% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/pager', { prevUrl, nextUrl, page }) %>
+<%- include('../partials/foot') %>

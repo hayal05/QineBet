@@ -1,0 +1,8 @@
+<%# Newer / Older links. Pass { prevUrl, nextUrl, page }; draws nothing when there is only one page. %>
+<% if (prevUrl || nextUrl) { %>
+<nav class="pager" aria-label="<%= t('pager.label') %>">
+  <% if (prevUrl) { %><a class="btn btn-quiet" href="<%= prevUrl %>" rel="prev"><%= t('pager.newer') %></a><% } else { %><span></span><% } %>
+  <span class="pager-page"><%= t('pager.page') %> <%= page %></span>
+  <% if (nextUrl) { %><a class="btn btn-quiet" href="<%= nextUrl %>" rel="next"><%= t('pager.older') %></a><% } else { %><span></span><% } %>
+</nav>
+<% } %>

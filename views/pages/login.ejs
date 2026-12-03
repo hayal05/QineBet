@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<% const v = locals.values || {}; %>
+<section class="panel" aria-labelledby="login-h">
+  <h1 id="login-h"><%= t('auth.loginTitle') %></h1>
+  <form class="form" action="/login" method="post">
+    <%- include('../partials/csrf') %>
+    <label class="field">
+      <span><%= t('form.email') %></span>
+      <input type="email" name="email" autocomplete="email" required maxlength="<%= limits.email %>" value="<%= v.email || '' %>"<%- locals.error ? ' aria-invalid="true" aria-describedby="login-err"' : '' %>>
+    </label>
+    <label class="field">
+      <span><%= t('form.password') %></span>
+      <input type="password" name="password" autocomplete="current-password" required maxlength="<%= limits.passwordMax %>"<%- locals.error ? ' aria-invalid="true" aria-describedby="login-err"' : '' %>>
+      <% if (locals.error) { %><small class="error" id="login-err" role="alert"><%= t(error) %></small><% } %>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit"><%= t('form.signIn') %></button>
+    </div>
+  </form>
+  <p class="mt"><a href="/forgot-password"><%= t('auth.forgotLink') %></a></p>
+  <p class="mt"><%= t('auth.noAccount') %> <a href="/register"><%= t('form.register') %></a></p>
+</section>
+<%- include('../partials/foot') %>

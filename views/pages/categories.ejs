@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1><%= t('categories.title') %></h1>
+<ul class="cat-list">
+  <% categories.forEach((c) => { %>
+  <li>
+    <a class="cat-link" href="/categories/<%= c.id %>">
+      <span><span lang="en"><%= c.name_en %></span> <span class="cat-am" lang="am"><%= c.name_am %></span></span>
+      <span class="cat-count"><%= c.post_count %> <%= t(c.post_count === 1 ? 'categories.postOne' : 'categories.postMany') %></span>
+    </a>
+  </li>
+  <% }) %>
+</ul>
+<%- include('../partials/foot') %>

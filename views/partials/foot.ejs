@@ -1,0 +1,15 @@
+</main>
+<footer class="site-footer">
+  <p><%= t('footer.tagline') %></p>
+  <p class="footer-links"><a href="/terms"><%= t('footer.terms') %></a> <a href="/privacy"><%= t('footer.privacy') %></a></p>
+</footer>
+<nav class="tabbar" aria-label="<%= t('nav.main') %>">
+  <% navItems.forEach((item) => { %>
+    <a href="<%= item.href %>"<%- item.match(path) ? ' aria-current="page"' : '' %>>
+      <svg aria-hidden="true"><use href="#i-<%= item.icon %>"/></svg>
+      <span><%= t(item.key) %></span>
+    </a>
+  <% }) %>
+</nav>
+</body>
+</html>

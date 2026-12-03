@@ -1,0 +1,43 @@
+<%- include('../partials/head') %>
+<section class="panel panel-wide" aria-labelledby="my-posts-h">
+  <h1 id="my-posts-h"><%= t('myPosts.title') %></h1>
+  <p class="muted"><%= t('myPosts.intro') %></p>
+  <% if (posts.length === 0) { %>
+    <p><%= t('myPosts.empty') %></p>
+  <% } else { %>
+    <ul class="my-posts" aria-label="<%= t('myPosts.list') %>">
+      <% posts.forEach((post) => { %>
+        <li class="my-post">
+          <div class="my-post-main">
+            <h2 class="my-post-title" lang="<%= post.language %>"><%= post.title %></h2>
+            <p class="card-meta">
+              <%= t('post.type.' + post.type) %> &middot; <%= t('filter.' + post.language) %> &middot;
+              <% if (post.status === 'published') { %>
+                <%= t('myPosts.published') %> <%= formatDate(post.published_at) %>
+              <% } else { %>
+                <%= t('myPosts.draft') %>, <%= t('myPosts.savedOn') %> <%= formatDate(post.updated_at) %>
+              <% } %>
+            </p>
+          </div>
+          <div class="my-post-actions">
+            <a class="btn btn-quiet" href="/posts/<%= post.id %>/edit"><%= t('myPosts.edit') %><span class="visually-hidden">: <%= post.title %></span></a>
+            <% if (post.status === 'draft') { %>
+              <form action="/posts/<%= post.id %>/publish" method="post">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn-quiet" type="submit"><%= t('myPosts.publish') %></button>
+              </form>
+            <% } else { %>
+              <form action="/posts/<%= post.id %>/unpublish" method="post">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn-quiet" type="submit"><%= t('myPosts.unpublish') %><span class="visually-hidden">: <%= post.title %></span></button>
+              </form>
+            <% } %>
+            <a class="btn btn-quiet" href="/posts/<%= post.id %>/delete"><%= t('myPosts.delete') %><span class="visually-hidden">: <%= post.title %></span></a>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+  <p class="mt"><a class="btn btn-primary btn-link" href="/write"><%= t('write.writeAnother') %></a></p>
+</section>
+<%- include('../partials/foot') %>

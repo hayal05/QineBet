@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<section class="panel" aria-labelledby="delete-h">
+  <h1 id="delete-h"><%= t('write.deleteTitle') %></h1>
+  <p class="delete-title" lang="<%= post.language %>"><strong><%= post.title %></strong></p>
+  <p><%= t('write.deleteWarning') %></p>
+  <% if (post.status === 'published') { %>
+    <p><%= t('write.deleteWarningPublished') %></p>
+  <% } %>
+  <form action="/posts/<%= post.id %>/delete" method="post" class="delete-actions">
+    <%- include('../partials/csrf') %>
+    <button class="btn btn-danger" type="submit"><%= t('form.deleteConfirm') %></button>
+    <a class="btn btn-quiet" href="/write/posts"><%= t('form.cancel') %></a>
+  </form>
+</section>
+<%- include('../partials/foot') %>

@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<a class="back" href="/"><svg aria-hidden="true"><use href="#i-back"/></svg><span><%= t('nav.home') %></span></a>
+
+<article class="article" lang="<%= post.language %>">
+  <% if (coverUrl(post.cover_url)) { %>
+  <div class="article-cover"><%- include('../partials/cover', { url: post.cover_url, sizes: '(min-width: 800px) 800px, 100vw', eager: true }) %></div>
+  <% } %>
+  <p class="card-type"><%= t('post.type.' + post.type) %> &middot; <a href="/categories/<%= post.category_id %>"><%= post.language === 'am' ? post.category_name_am : post.category_name_en %></a></p>
+  <h1 class="article-title"><%= post.title %></h1>
+  <p class="article-meta"><%= t('post.by') %> <a href="/users/<%= post.author_id %>"><%= post.author_name %></a> <time datetime="<%= post.published_at.toISOString() %>"><%= formatDay(post.published_at) %></time><span class="read-time"><%= minutes %> <%= t('post.minRead') %></span></p>
+  <div class="prose<%= post.type === 'poem' ? ' poem' : '' %>">
+    <%- renderBody(post.body) %>
+  </div>
+  <% if (shareLinks.length) { %>
+  <nav class="share" aria-label="<%= t('share.label') %>">
+    <span class="share-label" lang="en"><%= t('share.label') %></span>
+    <% shareLinks.forEach((l) => { %><a class="pill" href="<%= l.href %>" target="_blank" rel="noopener noreferrer" lang="en"><%= t(l.key) %></a><% }) %>
+  </nav>
+  <% } %>
+</article>
+<%- include('../partials/community') %>
+<%- include('../partials/foot') %>

@@ -1,0 +1,7 @@
+<%# Cover image (T6.4). Include with: include('../partials/cover', { url: post.cover_url, sizes: '(min-width: 800px) 800px, 100vw', eager: false })
+    Draws nothing when the stored URL is not a usable Cloudinary image. The image is decorative here
+    (alt empty) because the title is always next to it. Below-the-fold images load lazily; pass
+    eager: true for the one image at the top of a page. %>
+<% const src = coverUrl(url); if (src) { %>
+<img class="cover-img" src="<%= src %>" srcset="<%= coverSrcset(url) %>" sizes="<%= locals.sizes || '100vw' %>" alt=""<%- locals.eager ? ' fetchpriority="high"' : ' loading="lazy"' %> decoding="async">
+<% } %>

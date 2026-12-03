@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<a class="back" href="/categories"><svg aria-hidden="true"><use href="#i-back"/></svg><span><%= t('categories.all') %></span></a>
+<h1><span lang="en"><%= category.name_en %></span> <span class="cat-am" lang="am"><%= category.name_am %></span></h1>
+
+<% if (posts.length === 0) { %>
+  <section class="panel"><p><%= t('categories.empty') %></p></section>
+<% } else { %>
+  <div class="card-list">
+    <% posts.forEach((post) => { %><%- include('../partials/card', { post }) %><% }) %>
+  </div>
+<% } %>
+<%- include('../partials/pager', { prevUrl, nextUrl, page }) %>
+<%- include('../partials/foot') %>

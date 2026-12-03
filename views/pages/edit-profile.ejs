@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<% const v = locals.values || {}; const e = locals.errors || {}; %>
+<section class="panel" aria-labelledby="edit-h">
+  <h1 id="edit-h"><%= t('profile.editTitle') %></h1>
+  <form class="form" action="/account/edit" method="post">
+    <%- include('../partials/csrf') %>
+    <label class="field">
+      <span><%= t('form.displayName') %></span>
+      <input type="text" name="display_name" autocomplete="name" required maxlength="<%= limits.displayName %>" value="<%= v.display_name || '' %>" aria-describedby="name-hint<%= e.display_name ? ' name-err' : '' %>"<%- e.display_name ? ' aria-invalid="true"' : '' %>>
+      <small id="name-hint"><%= t('form.hintDisplayName') %></small>
+      <% if (e.display_name) { %><small class="error" id="name-err" role="alert"><%= t(e.display_name) %></small><% } %>
+    </label>
+    <label class="field">
+      <span><%= t('form.bio') %></span>
+      <textarea name="bio" rows="6" maxlength="<%= limits.bio %>" aria-describedby="bio-hint<%= e.bio ? ' bio-err' : '' %>"<%- e.bio ? ' aria-invalid="true"' : '' %>><%= v.bio || '' %></textarea>
+      <small id="bio-hint"><%= t('form.hintBio') %></small>
+      <% if (e.bio) { %><small class="error" id="bio-err" role="alert"><%= t(e.bio) %></small><% } %>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit"><%= t('form.save') %></button>
+      <a class="btn btn-quiet btn-link" href="/account"><%= t('form.cancel') %></a>
+    </div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

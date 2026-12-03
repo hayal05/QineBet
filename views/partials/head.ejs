@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="<%= locals.htmlLang || 'en' %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= locals.title ? title + ' | ' : '' %><%= t('site.name') %></title>
+  <meta name="description" content="<%= locals.share && share.description ? share.description : t('site.description') %>">
+<% if (locals.share) { %>
+  <meta property="og:site_name" content="<%= t('site.name') %>">
+  <meta property="og:type" content="<%= share.type || 'website' %>">
+  <meta property="og:title" content="<%= locals.title || t('site.name') %>">
+  <meta property="og:description" content="<%= share.description || t('site.description') %>">
+  <% if (share.url) { %><meta property="og:url" content="<%= share.url %>"><link rel="canonical" href="<%= share.url %>"><% } %>
+  <% if (share.image) { %><meta property="og:image" content="<%= share.image %>"><% } %>
+  <% if (share.publishedTime) { %><meta property="article:published_time" content="<%= share.publishedTime %>"><% } %>
+  <meta name="twitter:card" content="<%= share.image ? 'summary_large_image' : 'summary' %>">
+<% } %>
+  <meta name="theme-color" content="#f5f1e6">
+  <% if (locals.noindex) { %><meta name="robots" content="noindex"><% } %>
+  <link rel="preload" href="/fonts/literata-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<%- include('icons') %>
+<a class="skip-link" href="#main"><%= t('nav.skip') %></a>
+<header class="site-header">
+  <a class="brand" href="/">
+    <svg class="brand-mark" aria-hidden="true"><use href="#i-leaf"/></svg>
+    <span class="brand-name"><%= t('site.name') %></span>
+  </a>
+  <nav class="top-nav" aria-label="<%= t('nav.main') %>">
+    <% navItems.forEach((item) => { %>
+      <a href="<%= item.href %>"<%- item.match(path) ? ' aria-current="page"' : '' %>><%= t(item.key) %></a>
+    <% }) %>
+  </nav>
+</header>
+<main id="main" class="page">

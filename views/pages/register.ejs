@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<% const v = locals.values || {}; const e = locals.errors || {}; %>
+<section class="panel" aria-labelledby="register-h">
+  <h1 id="register-h"><%= t('auth.registerTitle') %></h1>
+  <form class="form" action="/register" method="post">
+    <%- include('../partials/csrf') %>
+    <label class="field">
+      <span><%= t('form.displayName') %></span>
+      <input type="text" name="display_name" autocomplete="name" required maxlength="<%= limits.displayName %>" value="<%= v.display_name || '' %>" aria-describedby="name-hint<%= e.display_name ? ' name-err' : '' %>"<%- e.display_name ? ' aria-invalid="true"' : '' %>>
+      <small id="name-hint"><%= t('form.hintDisplayName') %></small>
+      <% if (e.display_name) { %><small class="error" id="name-err"><%= t(e.display_name) %></small><% } %>
+    </label>
+    <label class="field">
+      <span><%= t('form.email') %></span>
+      <input type="email" name="email" autocomplete="email" required maxlength="<%= limits.email %>" value="<%= v.email || '' %>"<%- e.email ? ' aria-invalid="true" aria-describedby="email-err"' : '' %>>
+      <% if (e.email) { %><small class="error" id="email-err"><%= t(e.email) %></small><% } %>
+    </label>
+    <label class="field">
+      <span><%= t('form.password') %></span>
+      <input type="password" name="password" autocomplete="new-password" required minlength="<%= limits.passwordMin %>" maxlength="<%= limits.passwordMax %>" aria-describedby="pw-hint<%= e.password ? ' pw-err' : '' %>"<%- e.password ? ' aria-invalid="true"' : '' %>>
+      <small id="pw-hint"><%= t('form.hintPassword') %></small>
+      <% if (e.password) { %><small class="error" id="pw-err"><%= t(e.password) %></small><% } %>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit"><%= t('form.register') %></button>
+    </div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

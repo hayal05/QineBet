@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<% const verified = Boolean(account.email_verified_at); %>
+<section class="panel" aria-labelledby="account-h">
+  <div class="identity">
+    <%- include('../partials/avatar', { name: account.display_name, size: 'sm' }) %>
+    <h1 id="account-h"><%= t('account.title') %></h1>
+  </div>
+  <dl class="facts">
+    <div><dt><%= t('account.name') %></dt><dd><%= account.display_name %></dd></div>
+    <div><dt><%= t('account.email') %></dt><dd><%= account.email %></dd></div>
+    <div><dt><%= t('account.status') %></dt><dd><%= t(verified ? 'account.verified' : 'account.unverified') %></dd></div>
+  </dl>
+  <p><a href="/users/<%= account.id %>"><%= t('account.viewProfile') %></a><% if (verified) { %> &middot; <a href="/account/edit"><%= t('account.editProfile') %></a> &middot; <a href="/write/posts"><%= t('myPosts.link') %></a><% } %></p>
+  <% if (!verified) { %>
+    <p><%= t('account.unverifiedHelp') %></p>
+    <div class="my"><%- include('../partials/resend-verification') %></div>
+  <% } %>
+  <div class="mt"><%- include('../partials/logout') %></div>
+</section>
+<%- include('../partials/foot') %>
